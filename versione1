@@ -1,0 +1,194 @@
+# Scheda Guida API REST
+## PROGETTO 2: MARKETPLACE DI SCAMBIO LIBRI USATI
+
+## 📝 DESCRIZIONE PROGETTO
+Applicazione che consente agli utenti di mettere in vendita o scambiare libri usati.
+Gli utenti possono gestire il proprio catalogo di libri, cercare titoli desiderati e contattare altri utenti tramite una chat integrata per finalizzare lo scambio o la vendita.
+
+**Funzionalità principali:**
+- Registrazione e login utenti
+- Pubblicazione di annunci con immagini, stato del libro e descrizioni
+- Ricerca avanzata e filtri per categorie, autori e ISBN
+- Sistema di chat privata per gestire le trattative
+
+---
+
+## FASE 1: COMPRENSIONE DEL DOMINIO
+
+### 1.1 Identificazione delle Entità Principali
+
+ENTITÀ IDENTIFICATE:
+
+Utente (id, username, email, password_hash, regione, feedback_punteggio)
+
+Annuncio (id, utente_id, titolo, autore, isbn, prezzo, stato_conservazione, descrizione, data_pubblicazione, status)
+
+Categoria (id, nome, descrizione)
+
+Immagine (id, annuncio_id, url, ordine)
+
+Chat (id, annuncio_id, acquirente_id, venditore_id, data_creazione)
+
+Messaggio (id, chat_id, mittente_id, contenuto, letto, timestamp)
+
+
+**Relazioni:**
+Un utente può pubblicare molti annunci (1:N)
+
+Un annuncio appartiene a una categoria (N:1)
+
+Un annuncio può avere più immagini (1:N)
+
+Una chat è legata a un annuncio specifico (1:1 o N:1 a seconda delle regole)
+
+Una chat contiene molti messaggi (1:N)
+
+
+---
+
+### 1.2 Identificazione degli Utenti e Ruoli
+
+**Ruoli identificati:**
+RUOLO: Utente Registrato (Venditore/Acquirente) Permessi:
+
+Registrarsi/Login
+
+Creare/Modificare/Cancellare i propri annunci
+
+Caricare immagini per gli annunci
+
+Cercare libri (filtri per autore, categoria, prezzo)
+
+Iniziare una chat con un venditore
+
+Inviare messaggi nelle chat attive
+
+Visualizzare il proprio storico chat
+
+RUOLO: Amministratore Permessi:
+
+Gestire le categorie (creazione/modifica)
+
+Moderare gli annunci (rimuovere contenuti inappropriati)
+
+Gestire utenti (ban/sospensione)
+
+
+---
+
+## FASE 2: ANALISI DEI CASI D'USO
+
+### 2.1 Elenco delle Operazioni per Entità
+
+**ANNUNCI (Libri):**
+1. Visualizzare lista annunci recenti (Home)
+2. Cercare annunci per titolo/autore/ISBN
+3. Filtrare per categoria o condizioni
+4. Visualizzare dettaglio annuncio
+5. Creare nuovo annuncio
+6. Caricare immagini per annuncio
+7. Modificare proprio annuncio
+8. Segnare annuncio come "Venduto" o eliminarlo
+
+**UTENTI:**
+1. Registrazione e Login
+2. Visualizzare profilo pubblico (con lista libri in vendita)
+3. Modificare propri dati personali
+
+**CHAT & MESSAGGI:**
+1. Avviare una nuova conversazione per un annuncio
+2. Visualizzare elenco delle proprie chat
+3. Visualizzare cronologia messaggi di una chat
+4. Inviare un messaggio
+5. Segnare messaggi come letti
+
+---
+
+### 2.2 Flussi di Business
+
+**FLUSSO 1: Pubblicazione Annuncio**
+Utente effettua login
+
+Utente crea bozza annuncio (Titolo, ISBN, Prezzo, Condizioni)
+
+Sistema valida i dati
+
+Utente carica una o più immagini
+
+Utente pubblica l'annuncio
+
+L'annuncio diventa visibile nelle ricerche
+
+
+**FLUSSO 2: Trattativa (Chat)**
+Acquirente visualizza dettaglio annuncio
+
+Acquirente clicca su "Contatta Venditore"
+
+Sistema verifica se esiste già una chat tra i due per quel libro
+
+Se NO: Crea nuova Chat
+
+Se SÌ: Recupera Chat esistente
+
+Acquirente invia messaggio
+
+Venditore riceve notifica/vede messaggio
+
+Le parti concordano scambio/vendita
+
+
+---
+
+## FASE 3: PROGETTAZIONE DELLE RISORSE REST
+
+### 3.1 Identificazione delle Risorse
+
+**Risorse base:**
+/auth
+
+/utenti
+
+/annunci
+
+/categorie
+
+/chat
+
+
+**Risorse annidate:**
+/utenti/{id}/annunci
+
+/annunci/{id}/immagini
+
+/chat/{id}/messaggi
+
+
+**Risorse speciali:**
+/annunci/ricerca?q={keyword}
+
+/utenti/me/chat
+
+
+---
+
+### 3.2 Mappatura Operazioni → Metodi HTTP
+
+| Operazione | Metodo HTTP | Endpoint | Accesso |
+|------------|-------------|----------|---------|
+| Registrazione | POST | `/api/v1/auth/registrazione` | Pubblico |
+| Login | POST | `/api/v1/auth/login` | Pubblico |
+| Lista Annunci (Ricerca) | GET | `/api/v1/annunci` | Pubblico |
+| Dettaglio Annuncio | GET | `/api/v1/annunci/{id}` | Pubblico |
+| Crea Annuncio | POST | `/api/v1/annunci` | Utente |
+| Carica Immagine | POST | `/api/v1/annunci/{id}/immagini` | Utente (proprietario) |
+| Modifica Annuncio | PUT | `/api/v1/annunci/{id}` | Utente (proprietario) |
+| Cancella Annuncio | DELETE | `/api/v1/annunci/{id}` | Utente (proprietario) |
+| Lista Categorie | GET | `/api/v1/categorie` | Pubblico |
+| Avvia/Ottieni Chat | POST | `/api/v1/chat` | Utente |
+| Le mie Chat | GET | `/api/v1/chat` | Utente |
+| Lista Messaggi | GET | `/api/v1/chat/{id}/messaggi` | Partecipanti chat |
+| Invia Messaggio | POST | `/api/v1/chat/{id}/messaggi` | Partecipanti chat |
+
+---
+
